@@ -27,6 +27,7 @@ import "mocha";
 import { GetSupportedConversionTypesRequest} from "../../src/model";
 import { Configuration } from "../../src/configuration";
 import { InfoApi } from "../../src/conversion_api";
+import * as TestContext from "../test_context";
 
 describe("auth_api", () => {
 
@@ -35,9 +36,8 @@ describe("auth_api", () => {
             
             const appSid = "test";
             const appKey = "test";
-            const settings = require("./../test_settings.json");
             const config = new Configuration(appSid, appKey);
-            config.apiBaseUrl = settings.ApiBaseUrl;
+            config.apiBaseUrl = TestContext.getApiBaseUrl();
             const api = InfoApi.fromConfig(config);
             var request = new GetSupportedConversionTypesRequest();
             return api.getSupportedConversionTypes(request)

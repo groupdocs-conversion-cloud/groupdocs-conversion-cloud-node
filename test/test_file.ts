@@ -37,7 +37,7 @@ export class TestFile {
      * DOCX file that should not exists in storage
      */
     public static NotExist: TestFile =
-        new TestFile("NotExist.docx", "some-folder\\");
+        new TestFile("NotExist.docx", "some-folder/");
     
     /**
      * Password-protected DOCX file
@@ -50,6 +50,24 @@ export class TestFile {
      */
     public static FourPagesDocx: TestFile =
         new TestFile("four-pages.docx", "WordProcessing/");
+
+    /**
+     * MSG message with attachments
+     */
+    public static EmailWithAttachments: TestFile =
+        new TestFile("with-attachments.msg", "Email/");
+
+    /**
+     * PPTX presentation with notes
+     */
+    public static PptxWithNotes: TestFile =
+        new TestFile("with-notes.pptx", "Presentation/");
+
+    /**
+     * DWG drawing with model space and three layouts
+     */
+    public static DwgThreeLayouts: TestFile =
+        new TestFile("three-layouts-with-layers.dwg", "Cad/");
 
     /**
      * File name
@@ -89,7 +107,10 @@ export class TestFile {
         return [
             TestFile.OnePageDocx,
             TestFile.PasswordProtectedDocx,
-            TestFile.FourPagesDocx
+            TestFile.FourPagesDocx,
+            TestFile.EmailWithAttachments,
+            TestFile.PptxWithNotes,
+            TestFile.DwgThreeLayouts
         ];
     }
 }

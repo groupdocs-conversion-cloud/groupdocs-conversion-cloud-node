@@ -25,4 +25,4 @@
 /**
  * Package version
  */
-export const PackageVersion: string = "26.8.0";
+export const PackageVersion: string = "26.12.0";

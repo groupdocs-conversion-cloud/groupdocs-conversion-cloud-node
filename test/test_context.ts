@@ -39,8 +39,17 @@ let infoApi: InfoApi;
 let storageApi: StorageApi;
 let fileApi: FileApi;
 let folderApi: FolderApi;
+let uploadPromise: Promise<void>;
 
 export const OUT_FOLDER: string = "converted";
+
+/**
+ * Returns API base URL: TEST_API_BASE_URL environment variable or test_settings.json value
+ */
+export function getApiBaseUrl() {
+    const settings = require("./test_settings.json");
+    return process.env.TEST_API_BASE_URL || settings.ApiBaseUrl;
+}
 
 /**
  * Initializes ConvertApi
@@ -49,8 +58,11 @@ export function getConvertApi() {
     if (!convertApi) {
         const settings = require("./test_settings.json");
 
-        const config = new Configuration(settings.AppSid, settings.AppKey);
-        config.apiBaseUrl = settings.ApiBaseUrl;
+        const config = new Configuration(
+            process.env.TEST_APP_SID || settings.AppSid,
+            process.env.TEST_APP_KEY || settings.AppKey
+        );
+        config.apiBaseUrl = getApiBaseUrl();
         //config.debugging = true;
         convertApi = ConvertApi.fromConfig(config);
         infoApi = InfoApi.fromConfig(config);
@@ -83,20 +95,25 @@ export function getFolderApi() {
 }
 
 /**
- * Uploads test files
+ * Uploads test files (once per test run)
  */
-export function uploadTestFiles() {    
-    getConvertApi();    
-    const testFiles = TestFile.GetTestFiles();
-    return Promise.all(testFiles.map((file) => {
-        return storageApi.objectExists(new ObjectExistsRequest(file.GetPath())).then((response) => {
-            if(!response.exists) {
-                console.log("Uploading: " + file.GetPath());
-                let filebuf = getTestFileBuffer(file);
-                return fileApi.uploadFile(new UploadFileRequest(file.GetPath(), filebuf))
-            }            
-        });
-    }));
+export function uploadTestFiles(): Promise<void> {
+    if (!uploadPromise) {
+        getConvertApi();
+        const testFiles = TestFile.GetTestFiles();
+        uploadPromise = Promise.all(testFiles.map((file) => {
+            return storageApi.objectExists(new ObjectExistsRequest(file.GetPath())).then((response) => {
+                if(!response.exists) {
+                    console.log("Uploading: " + file.GetPath());
+                    let filebuf = getTestFileBuffer(file);
+                    return fileApi.uploadFile(new UploadFileRequest(file.GetPath(), filebuf))
+                }
+            });
+        })).then(() => undefined);
+        // allow a retry from the next suite if the upload failed
+        uploadPromise.catch(() => { uploadPromise = undefined; });
+    }
+    return uploadPromise;
 }
 
 /**

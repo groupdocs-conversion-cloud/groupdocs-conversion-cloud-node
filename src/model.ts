@@ -854,9 +854,43 @@ export class LoadOptions {
     public format: string;
     
     public constructor(init?: Partial<LoadOptions>) {
-        
+
         Object.assign(this, init);
-    }        
+    }
+}
+
+/**
+ * Markdown convert options
+ */
+// tslint:disable: completed-docs
+export class MarkdownConvertOptions {
+
+    /**
+     * Attribute type map
+     */
+    public static attributeTypeMap: Array<{name: string, baseName: string, type: string}> = [
+        {
+            name: "exportImagesAsBase64",
+            baseName: "exportImagesAsBase64",
+            type: "boolean",
+        }    ];
+
+    /**
+     * Returns attribute type map
+     */
+    public static getAttributeTypeMap() {
+        return MarkdownConvertOptions.attributeTypeMap;
+    }
+
+    /**
+     * If true, images are embedded in the Markdown as base64 data URIs. If false, each image is returned or stored as a separate file next to the Markdown file, named \"<document name>-image<N>.<type>\", for example \"report-image1.png\", and the Markdown links to it by that name. Default: true
+     */
+    public exportImagesAsBase64: boolean;
+
+    public constructor(init?: Partial<MarkdownConvertOptions>) {
+
+        Object.assign(this, init);
+    }
 }
 
 /**
@@ -1769,12 +1803,17 @@ export class CadLoadOptions extends LoadOptions {
             name: "layoutNames",
             baseName: "layoutNames",
             type: "Array<string>",
-        },        
+        },
+        {
+            name: "layoutScope",
+            baseName: "layoutScope",
+            type: "CadLoadOptions.LayoutScopeEnum",
+        },
         {
             name: "drawType",
             baseName: "drawType",
             type: "CadLoadOptions.DrawTypeEnum",
-        },        
+        },
         {
             name: "drawColor",
             baseName: "drawColor",
@@ -1797,7 +1836,12 @@ export class CadLoadOptions extends LoadOptions {
      * Render specific CAD layouts
      */
     public layoutNames: Array<string>;
-    
+
+    /**
+     * Which drawing spaces are converted: Both (default), Model or Layouts. Ignored when LayoutNames is set. A scope that selects none of the drawing's sheets fails the request.
+     */
+    public layoutScope: CadLoadOptions.LayoutScopeEnum;
+
     /**
      * A type of drawing.
      */
@@ -1822,6 +1866,11 @@ export class CadLoadOptions extends LoadOptions {
 // tslint:disable:quotemark
 // tslint:disable-next-line:no-namespace
 export namespace CadLoadOptions {
+    export enum LayoutScopeEnum {
+        Both = 'Both' as any,
+        Model = 'Model' as any,
+        Layouts = 'Layouts' as any,
+    }
     export enum DrawTypeEnum {
         UseDrawColor = 'UseDrawColor' as any,
         UseObjectColor = 'UseObjectColor' as any,
@@ -1986,7 +2035,76 @@ export class DiagramLoadOptions extends LoadOptions {
     public constructor(init?: Partial<DiagramLoadOptions>) {
         super(init);
         Object.assign(this, init);
-    }        
+    }
+}
+
+/**
+ * Options for conversion to DocLang: bare DocLang markup (dclg) or a DocLang archive with pictures (dclx). DocLang describes the document structure and text for LLM and RAG pipelines. Watermarks are not supported.
+ */
+// tslint:disable: completed-docs
+export class DocLangConvertOptions extends ConvertOptions {
+
+    /**
+     * Attribute type map
+     */
+    public static attributeTypeMap: Array<{name: string, baseName: string, type: string}> = [
+        {
+            name: "includeLocations",
+            baseName: "includeLocations",
+            type: "boolean",
+        },
+        {
+            name: "includePageImages",
+            baseName: "includePageImages",
+            type: "boolean",
+        }    ];
+
+    /**
+     * Returns attribute type map
+     */
+    public static getAttributeTypeMap() {
+        return super.getAttributeTypeMap().concat(DocLangConvertOptions.attributeTypeMap);
+    }
+
+    /**
+     * Write where each element is on its page. Default: true
+     */
+    public includeLocations: boolean;
+
+    /**
+     * Add a picture of every page to the archive. Only for dclx: requesting page pictures with dclg fails the request. Default: false
+     */
+    public includePageImages: boolean;
+
+    public constructor(init?: Partial<DocLangConvertOptions>) {
+        super(init);
+        Object.assign(this, init);
+    }
+}
+
+/**
+ * Options for loading DocLang documents: bare DocLang markup (dclg) or a DocLang archive (dclx). Input must be DocLang 0.9. External resources a DocLang document names are never loaded.
+ */
+// tslint:disable: completed-docs
+export class DocLangLoadOptions extends LoadOptions {
+
+    /**
+     * Attribute type map
+     */
+    public static attributeTypeMap: Array<{name: string, baseName: string, type: string}> = [
+    ];
+
+    /**
+     * Returns attribute type map
+     */
+    public static getAttributeTypeMap() {
+        return super.getAttributeTypeMap().concat(DocLangLoadOptions.attributeTypeMap);
+    }
+
+    public constructor(init?: Partial<DocLangLoadOptions>) {
+        super(init);
+        Object.assign(this, init);
+    }
 }
 
 /**
@@ -2192,6 +2310,16 @@ export class EmailLoadOptions extends LoadOptions {
             name: "fontSubstitutes",
             baseName: "fontSubstitutes",
             type: "{ [key: string]: string; }",
+        },
+        {
+            name: "mergeAttachments",
+            baseName: "mergeAttachments",
+            type: "boolean",
+        },
+        {
+            name: "pageLayout",
+            baseName: "pageLayout",
+            type: "EmailLoadOptions.PageLayoutEnum",
         }    ];
 
     /**
@@ -2267,13 +2395,33 @@ export class EmailLoadOptions extends LoadOptions {
      * List of font substitutes.
      */
     public fontSubstitutes: { [key: string]: string; };
-    
+
+    /**
+     * When converting an EML, EMLX or MSG message to PDF, merges the message body and its attachments into one PDF with a bookmark per part. Attachments that cannot be converted to PDF are skipped. Only PDF is supported as the target format when enabled. Default: false
+     */
+    public mergeAttachments: boolean;
+
+    /**
+     * Specifies the page layout of the message body. ScaleToPageWidth shrinks wide content, such as wide tables, to fit the page instead of clipping it. Default: None
+     */
+    public pageLayout: EmailLoadOptions.PageLayoutEnum;
+
     public constructor(init?: Partial<EmailLoadOptions>) {
         super(init);
         Object.assign(this, init);
-    }        
+    }
 }
 
+// tslint:disable:quotemark
+// tslint:disable-next-line:no-namespace
+export namespace EmailLoadOptions {
+    export enum PageLayoutEnum {
+        None = 'None' as any,
+        ScaleToPageWidth = 'ScaleToPageWidth' as any,
+        ScaleToPageHeight = 'ScaleToPageHeight' as any,
+    }
+}
+// tslint:enable:quotemark
 /**
  * File Version
  */
@@ -2353,7 +2501,11 @@ export class FinanceLoadOptions extends LoadOptions {
      * Attribute type map
      */
     public static attributeTypeMap: Array<{name: string, baseName: string, type: string}> = [
-    ];
+        {
+            name: "skipExternalResources",
+            baseName: "skipExternalResources",
+            type: "boolean",
+        }    ];
 
     /**
      * Returns attribute type map
@@ -2361,6 +2513,11 @@ export class FinanceLoadOptions extends LoadOptions {
     public static getAttributeTypeMap() {
         return super.getAttributeTypeMap().concat(FinanceLoadOptions.attributeTypeMap);
     }
+
+    /**
+     * If true, external resources referenced by the document are not loaded. Local files are never loaded, and remote resources only from public addresses. Default: true
+     */
+    public skipExternalResources: boolean;
 
     public constructor(init?: Partial<FinanceLoadOptions>) {
         super(init);
@@ -3483,7 +3640,7 @@ export class PersonalStorageLoadOptions extends LoadOptions {
     public folder: string;
     
     /**
-     * Controls how many levels in depth to perform conversion
+     * How many levels of contained documents are converted: 1 converts the messages in the folder, 2 also their attachments, and so on. 0 (the default) uses the engine default, 3. A negative value converts no contained document.
      */
     public depth: number;
     
@@ -4036,6 +4193,70 @@ export namespace SpreadsheetLoadOptions {
 }
 // tslint:enable:quotemark
 /**
+ * Options for loading SVG and SVGZ documents
+ */
+// tslint:disable: completed-docs
+export class SvgLoadOptions extends LoadOptions {
+
+    /**
+     * Attribute type map
+     */
+    public static attributeTypeMap: Array<{name: string, baseName: string, type: string}> = [
+        {
+            name: "minimumWidth",
+            baseName: "minimumWidth",
+            type: "number",
+        },
+        {
+            name: "minimumHeight",
+            baseName: "minimumHeight",
+            type: "number",
+        },
+        {
+            name: "cropToContentBounds",
+            baseName: "cropToContentBounds",
+            type: "boolean",
+        },
+        {
+            name: "skipExternalResources",
+            baseName: "skipExternalResources",
+            type: "boolean",
+        }    ];
+
+    /**
+     * Returns attribute type map
+     */
+    public static getAttributeTypeMap() {
+        return super.getAttributeTypeMap().concat(SvgLoadOptions.attributeTypeMap);
+    }
+
+    /**
+     * Minimum width of the rendered image when converting to raster formats. Default: 800
+     */
+    public minimumWidth: number;
+
+    /**
+     * Minimum height of the rendered image when converting to raster formats. Default: 600
+     */
+    public minimumHeight: number;
+
+    /**
+     * Crop the SVG bounding box to the content bounds before conversion. Default: false
+     */
+    public cropToContentBounds: boolean;
+
+    /**
+     * If true, external resources referenced by the document are not loaded. Local files are never loaded, and remote resources only from public addresses. Default: true
+     */
+    public skipExternalResources: boolean;
+
+    public constructor(init?: Partial<SvgLoadOptions>) {
+        super(init);
+        Object.assign(this, init);
+    }
+}
+
+/**
  * Options for to 3d conversion
  */
 // tslint:disable: completed-docs
@@ -4070,7 +4291,11 @@ export class ThreeDLoadOptions extends LoadOptions {
      * Attribute type map
      */
     public static attributeTypeMap: Array<{name: string, baseName: string, type: string}> = [
-    ];
+        {
+            name: "skipExternalResources",
+            baseName: "skipExternalResources",
+            type: "boolean",
+        }    ];
 
     /**
      * Returns attribute type map
@@ -4078,6 +4303,11 @@ export class ThreeDLoadOptions extends LoadOptions {
     public static getAttributeTypeMap() {
         return super.getAttributeTypeMap().concat(ThreeDLoadOptions.attributeTypeMap);
     }
+
+    /**
+     * If true, external resources referenced by the document are not loaded. Local files are never loaded, and remote resources only from public addresses. Default: true
+     */
+    public skipExternalResources: boolean;
 
     public constructor(init?: Partial<ThreeDLoadOptions>) {
         super(init);
@@ -4226,6 +4456,11 @@ export class WebConvertOptions extends ConvertOptions {
             name: "zoom",
             baseName: "zoom",
             type: "number",
+        },
+        {
+            name: "slideShow",
+            baseName: "slideShow",
+            type: "boolean",
         }    ];
 
     /**
@@ -4254,7 +4489,12 @@ export class WebConvertOptions extends ConvertOptions {
      * Specifies the zoom level in percentage. Default is 100.
      */
     public zoom: number;
-    
+
+    /**
+     * Converts a presentation into a single self-contained HTML slideshow with slide transitions and animations, instead of a static page. Applies only to presentation sources and is ignored for every other conversion. The page loads its two slideshow scripts from a CDN. Cannot be combined with UsePdf, MHT/MHTML targets, a watermark or a Zoom other than 100. Default: false
+     */
+    public slideShow: boolean;
+
     public constructor(init?: Partial<WebConvertOptions>) {
         super(init);
         Object.assign(this, init);
@@ -4340,7 +4580,7 @@ export class WebLoadOptions extends LoadOptions {
     public encoding: string;
     
     /**
-     * If true all external resource will not be loading
+     * If true, external resources (remote URLs) referenced by the document are not loaded. Default: true in GroupDocs Cloud, false in the self-hosted service. Local files are never loaded, and remote resources only from public addresses.
      */
     public skipExternalResources: boolean;
     
@@ -4437,6 +4677,11 @@ export class WordProcessingConvertOptions extends ConvertOptions {
             name: "rtfOptions",
             baseName: "rtfOptions",
             type: "RtfConvertOptions",
+        },
+        {
+            name: "markdownOptions",
+            baseName: "markdownOptions",
+            type: "MarkdownConvertOptions",
         }    ];
 
     /**
@@ -4472,7 +4717,7 @@ export class WordProcessingConvertOptions extends ConvertOptions {
     public zoom: number;
     
     /**
-     * Recognition mode when converting from pdf
+     * Recognition mode when converting from PDF, including web documents loaded with UsePdf. Textbox keeps the original look and graphics; Flow produces a more editable document. If omitted, Textbox is used, but a request without any ConvertOptions uses Flow. Set it explicitly to get the same result either way.
      */
     public pdfRecognitionMode: WordProcessingConvertOptions.PdfRecognitionModeEnum;
     
@@ -4490,7 +4735,12 @@ export class WordProcessingConvertOptions extends ConvertOptions {
      * RTF specific convert options
      */
     public rtfOptions: RtfConvertOptions;
-    
+
+    /**
+     * Markdown specific convert options
+     */
+    public markdownOptions: MarkdownConvertOptions;
+
     public constructor(init?: Partial<WordProcessingConvertOptions>) {
         super(init);
         Object.assign(this, init);
@@ -5006,9 +5256,11 @@ const enumsMap = {
     "PsdConvertOptions.CompressionMethodEnum": PsdConvertOptions.CompressionMethodEnum,
     "TiffConvertOptions.CompressionEnum": TiffConvertOptions.CompressionEnum,
     "CadConvertOptions.PageSizeEnum": CadConvertOptions.PageSizeEnum,
+    "CadLoadOptions.LayoutScopeEnum": CadLoadOptions.LayoutScopeEnum,
     "CadLoadOptions.DrawTypeEnum": CadLoadOptions.DrawTypeEnum,
     "EBookConvertOptions.PageSizeEnum": EBookConvertOptions.PageSizeEnum,
     "EBookConvertOptions.PageOrientationEnum": EBookConvertOptions.PageOrientationEnum,
+    "EmailLoadOptions.PageLayoutEnum": EmailLoadOptions.PageLayoutEnum,
     "ImageConvertOptions.FlipModeEnum": ImageConvertOptions.FlipModeEnum,
     "PdfConvertOptions.PdfFormatEnum": PdfConvertOptions.PdfFormatEnum,
     "PdfConvertOptions.DirectionEnum": PdfConvertOptions.DirectionEnum,
@@ -5047,6 +5299,7 @@ const typeMap = {
             JpgConvertOptions,
             LicenseInfo,
             LoadOptions,
+            MarkdownConvertOptions,
             ModelError,
             ObjectExist,
             OperationResult,
@@ -5066,6 +5319,8 @@ const typeMap = {
             DatabaseLoadOptions,
             DiagramConvertOptions,
             DiagramLoadOptions,
+            DocLangConvertOptions,
+            DocLangLoadOptions,
             EBookConvertOptions,
             EBookLoadOptions,
             EmailConvertOptions,
@@ -5093,6 +5348,7 @@ const typeMap = {
             PubLoadOptions,
             SpreadsheetConvertOptions,
             SpreadsheetLoadOptions,
+            SvgLoadOptions,
             ThreeDConvertOptions,
             ThreeDLoadOptions,
             TxtLoadOptions,
